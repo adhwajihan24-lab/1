@@ -1,0 +1,464 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan Tertib Lalu Lintas - Edukasi Seru</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-body);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #ec4899 100%);
+      background-size: 200% 200%;
+      animation: gradientBG 12s ease infinite;
+      color: #1e293b;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating Background Shapes */
+    .bg-bubble {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatBubble 16s infinite ease-in-out;
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      50% { transform: translateY(-35px) rotate(180deg) scale(1.08); }
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25), 0 8px 20px rgba(99, 102, 241, 0.2);
+    }
+
+    /* 3D Arcade Button */
+    .btn-arcade {
+      position: relative;
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 12px 20px rgba(0, 0, 0, 0.15);
+    }
+    .btn-arcade:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: scale(0.96) translateY(12px);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Vehicle Selection Card */
+    .vehicle-option {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 3px solid #e2e8f0;
+    }
+    .vehicle-option.selected {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 10px 20px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Pulse & Heartbeat Animations */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.08); }
+      50% { transform: scale(0.97); }
+      75% { transform: scale(1.06); }
+    }
+    .animate-heartbeat {
+      animation: heartbeat 0.6s infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Quiz Option Styling */
+    .quiz-option {
+      transition: all 0.2s ease;
+      border: 2.5px solid #e2e8f0;
+    }
+    .quiz-option:hover:not(:disabled) {
+      border-color: #6366f1;
+      background-color: #eef2ff;
+      transform: translateX(4px);
+    }
+    .quiz-option.correct {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      border-color: #047857 !important;
+      color: white !important;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+    .quiz-option.wrong {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+      border-color: #b91c1c !important;
+      color: white !important;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    /* Mystery Box 3D Wobble & Open Animations */
+    .mystery-box-wrapper {
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .mystery-box {
+      width: 170px;
+      height: 170px;
+      position: relative;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      animation: boxWobble 1.6s infinite ease-in-out;
+      transition: transform 0.3s ease;
+    }
+    .mystery-box:hover {
+      animation-play-state: paused;
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    @keyframes boxWobble {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      15% { transform: rotate(-6deg) translateY(-8px); }
+      30% { transform: rotate(6deg) translateY(-12px); }
+      45% { transform: rotate(-4deg) translateY(-4px); }
+      60% { transform: rotate(4deg) translateY(-6px); }
+      75% { transform: rotate(0deg) translateY(0); }
+    }
+
+    .mystery-box.opening {
+      animation: boxCharge 0.7s ease-in-out forwards;
+    }
+
+    @keyframes boxCharge {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.85) rotate(-8deg); }
+      70% { transform: scale(1.25) rotate(8deg); }
+      100% { transform: scale(0) rotate(360deg); opacity: 0; }
+    }
+
+    /* Sunburst rays behind reward */
+    .sunburst {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(250, 204, 21, 0.35) 0deg 15deg,
+        transparent 15deg 30deg
+      );
+      border-radius: 50%;
+      animation: spinRays 14s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes spinRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Canvas styling */
+    #roadCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1.25rem;
+      touch-action: none;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-5 relative">
+
+  <!-- Decorative Floating Background Bubbles -->
+  <div class="bg-bubble w-40 h-40 top-6 left-6" style="animation-delay: 0s;"></div>
+  <div class="bg-bubble w-56 h-56 bottom-10 right-8" style="animation-delay: -4s;"></div>
+  <div class="bg-bubble w-28 h-28 top-1/2 left-1/4" style="animation-delay: -8s;"></div>
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Floating Audio Mute/Unmute Button (Always Accessible) -->
+  <button id="audioToggleBtn" aria-label="Toggle Musik & Suara"
+    class="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white/95 hover:bg-white text-slate-800 font-bold px-3.5 py-2.5 rounded-full shadow-lg border-2 border-indigo-200 transition-transform active:scale-95">
+    <span id="audioIcon" class="text-xl leading-none">🔊</span>
+    <span id="audioLabel" class="text-xs sm:text-sm hidden sm:inline">Suara Aktif</span>
+  </button>
+
+  <!-- Custom Toast Notification (No alert()) -->
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+    <div class="bg-slate-900/95 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-xl border border-white/20 flex items-center gap-2">
+      <span id="toastIcon">⚠️</span>
+      <span id="toastText">Pesan notifikasi</span>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="w-full max-w-2xl z-10 my-auto">
+
+    <!-- =========================================================
+         SCREEN 1: LAYAR AWAL (WELCOME & CHARACTER SETUP)
+    ========================================================= -->
+    <section id="screen-start" class="screen active flex-col glass-card rounded-3xl p-6 sm:p-8 text-center">
+      <!-- Top Badge -->
+      <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mx-auto mb-3 shadow-md">
+        <span>🚦</span>
+        <span>EDUKASI KESELAMATAN JALAN RAYA</span>
+      </div>
+
+      <!-- Title -->
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 leading-tight mb-2">
+        Petualangan Tertib Lalu Lintas
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-6">
+        Kendarai kendaraanmu melewati rintangan menuju <strong>Pos Kuis</strong>, taklukkan 10 tantangan rambu lalu lintas, dan buka <strong>Mystery Box</strong> hadiahmu!
+      </p>
+
+      <!-- Name Input -->
+      <div class="text-left max-w-md mx-auto w-full mb-5">
+        <label for="playerNameInput" class="block text-sm font-extrabold text-slate-700 mb-1.5 ml-1">
+          👤 Siapa Nama Pengemudi Hebat Hari Ini?
+        </label>
+        <input id="playerNameInput" type="text" maxlength="20" placeholder="Ketik namamu di sini..."
+          class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none text-base sm:text-lg font-bold text-slate-800 bg-white transition" />
+      </div>
+
+      <!-- Vehicle Picker -->
+      <div class="text-left max-w-md mx-auto w-full mb-7">
+        <span class="block text-sm font-extrabold text-slate-700 mb-2 ml-1">
+          🚘 Pilih Kendaraan Andalanmu:
+        </span>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3" id="vehicleSelector">
+          <button type="button" data-vehicle="car" class="vehicle-option selected rounded-2xl p-3 bg-white flex flex-col items-center justify-center cursor-pointer">
+            <span class="text-3xl sm:text-4xl mb-1">🏎️</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-800">Mobil Sport</span>
+            <span class="text-[10px] text-amber-600 font-semibold">Lincah & Keren</span>
+          </button>
+          <button type="button" data-vehicle="scooter" class="vehicle-option rounded-2xl p-3 bg-white flex flex-col items-center justify-center cursor-pointer">
+            <span class="text-3xl sm:text-4xl mb-1">🛵</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-800">Motor Matic</span>
+            <span class="text-[10px] text-indigo-600 font-semibold">Gesit & Ringan</span>
+          </button>
+          <button type="button" data-vehicle="bus" class="vehicle-option rounded-2xl p-3 bg-white flex flex-col items-center justify-center cursor-pointer">
+            <span class="text-3xl sm:text-4xl mb-1">🚌</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-800">Bus Sekolah</span>
+            <span class="text-[10px] text-emerald-600 font-semibold">Tangguh & Stabil</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <button id="startAdventureBtn"
+        class="btn-arcade w-full max-w-md mx-auto py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white font-display text-xl sm:text-2xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+        <span>🚀 Mulai Petualangan!</span>
+      </button>
+
+      <!-- Mini Guide -->
+      <div class="mt-5 flex flex-wrap justify-center gap-3 text-xs text-slate-500 font-semibold">
+        <span class="bg-slate-100 px-3 py-1 rounded-full">🛣️ 1. Jelajah Jalan Raya</span>
+        <span class="bg-slate-100 px-3 py-1 rounded-full">🧠 2. Kuis 10 Rambu</span>
+        <span class="bg-slate-100 px-3 py-1 rounded-full">🎁 3. Buka Mystery Box</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: MINI PETUALANGAN JALAN RAYA (PRE-QUIZ ADVENTURE)
+    ========================================================= -->
+    <section id="screen-adventure" class="screen flex-col glass-card rounded-3xl p-4 sm:p-6">
+      <!-- Top HUD -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-2xl">
+          <span id="hudVehicleIcon" class="text-xl">🏎️</span>
+          <div>
+            <p id="hudPlayerName" class="text-xs sm:text-sm font-extrabold text-indigo-950 leading-none">Pemain</p>
+            <p class="text-[10px] text-indigo-600 font-bold">Menuju Pos Kuis</p>
+          </div>
+        </div>
+
+        <!-- Distance Progress Bar -->
+        <div class="flex-1 max-w-[200px] sm:max-w-xs mx-2">
+          <div class="flex justify-between text-[11px] font-extrabold text-slate-600 mb-1">
+            <span>🏁 Jarak ke Pos Kuis</span>
+            <span id="distancePercent">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="distanceBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-emerald-500 rounded-full transition-all duration-150" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Bonus Stars Collected -->
+        <div class="bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5">
+          <span class="text-lg">⭐</span>
+          <span id="adventureStars" class="font-display font-bold text-amber-800 text-base sm:text-lg">0</span>
+        </div>
+      </div>
+
+      <!-- Canvas Game Arena -->
+      <div class="relative w-full h-[360px] sm:h-[410px] bg-slate-800 rounded-2xl overflow-hidden shadow-inner border-4 border-slate-700">
+        <canvas id="roadCanvas"></canvas>
+
+        <!-- Checkpoint Arrival Banner Overlay -->
+        <div id="checkpointOverlay" class="hidden absolute inset-0 bg-indigo-950/85 backdrop-blur-sm flex-col items-center justify-center text-center p-6 z-20">
+          <div class="text-6xl mb-3 animate-bounce">🚓🏁</div>
+          <span class="bg-amber-400 text-slate-900 font-extrabold text-xs px-3 py-1 rounded-full mb-2">POS PEMERIKSAAN TERCAPAI!</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Selamat Datang di Pos Kuis!</h2>
+          <p class="text-indigo-200 text-sm max-w-xs">Buktikan pengetahuanmu tentang 10 aturan & rambu lalu lintas!</p>
+        </div>
+      </div>
+
+      <!-- Touch / Click Controls for Mobile & Desktop -->
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <button id="moveLeftBtn" type="button"
+          class="btn-arcade py-3.5 rounded-2xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-display font-bold text-lg flex items-center justify-center gap-2 active:bg-indigo-700">
+          <span>⬅️</span> <span>Kiri</span>
+        </button>
+        <button id="moveRightBtn" type="button"
+          class="btn-arcade py-3.5 rounded-2xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-display font-bold text-lg flex items-center justify-center gap-2 active:bg-indigo-700">
+          <span>Kanan</span> <span>➡️</span>
+        </button>
+      </div>
+      <p class="text-center text-xs text-slate-500 font-semibold mt-2">
+        Hindari kerucut 🚧 & genangan 💧 • Kumpulkan bintang ⭐ • Bisa juga pakai tombol panah ◀️ ▶️ atau A / D
+      </p>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: ARENA KUIS (10 SOAL LALU LINTAS)
+    ========================================================= -->
+    <section id="screen-quiz" class="screen flex-col glass-card rounded-3xl p-5 sm:p-7">
+      <!-- Top Bar: Question Counter & Score -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="bg-indigo-600 text-white font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full shadow">
+            Soal <span id="qNumber">1</span> / 10
+          </span>
+          <span id="streakBadge" class="hidden bg-orange-500 text-white font-bold text-xs px-2.5 py-1 rounded-full animate-bounce">
+            🔥 Streak x2
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full">
+          <span class="text-sm">🏆</span>
+          <span class="text-xs font-bold text-emerald-700">Skor:</span>
+          <span id="quizScoreDisplay" class="font-display font-bold text-emerald-700 text-base sm:text-lg">0</span>
+        </div>
+      </div>
+
+      <!-- Countdown Timer Bar (12 Seconds) -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+          <span class="text-slate-500">⏱️ Waktu Menjawab</span>
+          <span id="timerText" class="text-emerald-600 text-sm font-display">12.0 dtk</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+          <div id="timerBar" class="h-full bg-emerald-500 rounded-full transition-all duration-100" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Visual Sign / Illustration Card -->
+      <div class="bg-gradient-to-br from-slate-50 to-indigo-50/70 border-2 border-indigo-100 rounded-2xl p-4 mb-4 flex flex-col sm:flex-row items-center gap-4">
+        <div id="signVisualContainer" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 bg-white rounded-2xl shadow-md border border-slate-200 flex items-center justify-center p-2">
+          <!-- Custom SVG Sign injected here -->
+        </div>
+        <div class="text-center sm:text-left">
+          <span id="qCategory" class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-100 px-2.5 py-0.5 rounded-md mb-1.5">
+            Rambu Lalu Lintas
+          </span>
+          <h2 id="qText" class="text-base sm:text-lg md:text-xl font-extrabold text-slate-800 leading-snug">
+            Pertanyaan akan muncul di sini...
+          </h2>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Options -->
+      <div id="optionsContainer" class="grid grid-cols-1 gap-2.5 mb-3">
+        <!-- Buttons injected dynamically -->
+      </div>
+
+      <!-- Feedback & 2.5s Transition Banner -->
+      <div id="feedbackBox" class="hidden rounded-2xl p-3.5 sm:p-4 border-2 transition-all">
+        <div class="flex items-start gap-3">
+          <span id="feedbackIcon" class="text-2xl sm:text-3xl shrink-0">✅</span>
+          <div class="flex-1">
+            <h3 id="feedbackTitle" class="font-display font-bold text-base sm:text-lg leading-tight mb-0.5">Hebat! Jawaban Benar!</h3>
+            <p id="feedbackDesc" class="text-xs sm:text-sm leading-relaxed opacity-95">Penjelasan edukatif singkat...</p>
+          </div>
+        </div>
+        <!-- 2.5s Transition Progress Bar -->
+        <div class="mt-3 pt-2 border-t border-black/10">
+          <div class="flex justify-between text-[11px] font-bold opacity-80 mb-1">
+            <span>Lanjut ke soal berikutnya...</span>
+            <span id="nextCountdownLabel">2.5s</span>
+          </div>
+          <div class="w-full h-1.5 bg-black/15 rounded-full overflow-hidden
